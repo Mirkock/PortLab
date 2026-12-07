@@ -114,6 +114,11 @@ button:active,button.on{color:var(--act)}summary{color:var(--b)}
 #stabs{display:none}
 @media(max-width:800px){#side{padding:0;overflow:hidden}#shh{margin:0}#stabs{display:flex;border-bottom:1px solid var(--l)}#stabs button{flex:1;border:0;border-radius:0;min-height:36px;background:transparent;margin:0}#stabs button.on{background:var(--a);color:var(--act)}
 #side[data-tab=p] #lyw{display:none}#side[data-tab=l] #pp{display:none}#pp,#lyw{flex:1 1 auto}}
+/* panel unificado: un solo desplazamiento */
+#side{display:block;overflow:auto;padding:10px}
+#pp,#lyw{flex:none;overflow:visible;padding:0;border:0}#lyw{margin-top:14px}#lyw h3{margin:0 0 6px}
+#stabs{display:none!important}
+@media(max-width:800px){#side{padding:0 10px 10px;overflow:auto}#shh{margin:0 -10px}#side[data-tab=p] #lyw,#side[data-tab=l] #pp{display:block}#pp,#lyw{flex:none}}
 </style></head><body>
 <section id="home"><header><div class="hl"><h1 class="logo">PORTLAB</h1><span class="sub">1. proyectos</span></div><div class="hb"><button id="bn" class="pri">＋ Nuevo proyecto</button><button id="bf">📁 Nueva carpeta</button><button id="bi">Importar respaldo</button><button id="be">Exportar respaldo</button><button id="bd">⬇ Descargar app</button><button id="bth">🎨 Personalizar</button></div></header>
 <div class="hs"><input id="q" placeholder="Buscar proyecto por nombre…"><select id="so"><option value="t">Orden: última modificación</option><option value="c">Orden: fecha de creación</option><option value="n">Orden: nombre</option></select></div><div id="grid"></div></section>
@@ -125,6 +130,7 @@ button:active,button.on{color:var(--act)}summary{color:var(--b)}
 <button data-t="home" title="Volver a la lista de proyectos"><i>⌂</i><span>Inicio</span></button>
 <button data-t="img" title="Subir una foto desde tu dispositivo"><i>▣</i><span>Imagen</span></button>
 <button data-t="txt" title="Agregar un texto nuevo"><i>Aa</i><span>Texto</span></button>
+<button data-t="pa" title="Pincel: pintar sobre una capa, encima de una capa o encima de todo"><i>🖌</i><span>Pincel</span></button>
 <button data-t="er" title="Borrador: borra partes de una capa, de varias o de todas"><i>⌫</i><span>Borrador</span></button>
 <button data-t="tx" title="Agregar una textura: grano, metal, grunge, VHS..."><i>▒</i><span>Textura</span></button>
 <button data-t="un" title="Deshacer el último cambio"><i>↶</i><span>Deshacer</span></button>
@@ -150,7 +156,7 @@ const $=s=>document.querySelector(s);
 if(!window.fabric)alert('No cargó Fabric.js (¿sin internet?). Reabrí con conexión.');
 const FONTS=['Anton','Bebas Neue','Syne','Bungee','Monoton','Rubik Glitch','UnifrakturCook','Press Start 2P','Arial','Georgia','Courier New'];
 const FM=[['Portada cuadrada',3000,3000],['Miniatura YouTube',1280,720],['Portada vertical',1080,1350],['Historia Instagram',1080,1920]];
-const PR=['pr','af','lid','pf','rvid','cv','w0','eo','po','pq','fd','hc','hw','inv','iid','win','bd','bdv','shp','thru','bgo','_k','name','col','sc','sw','fx','fxv','_f','_s','lockMovementX','lockMovementY','lockRotation','lockScalingX','lockScalingY','hasControls'];
+const PR=['pl','pr','af','lid','pf','rvid','cv','w0','eo','po','pq','fd','hc','hw','inv','iid','win','bd','bdv','shp','thru','bgo','_k','name','col','sc','sw','fx','fxv','_f','_s','lockMovementX','lockMovementY','lockRotation','lockScalingX','lockScalingY','hasControls'];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 /* ---------- IndexedDB ---------- */
 const db=new Promise((r,j)=>{const q=indexedDB.open('portlab',1);q.onupgradeneeded=()=>q.result.createObjectStore('p',{keyPath:'id'});q.onsuccess=()=>r(q.result);q.onerror=j});
@@ -196,7 +202,7 @@ async function open(p){if(C&&ER.on)erOff();if(PS){PS=null;psDraw()}PJ=p;$('#home
 if(!C){C=new fabric.Canvas('c',{preserveObjectStacking:true,selection:true});
 fabric.Object.prototype.set({cornerSize:20,touchCornerSize:44,transparentCorners:false,cornerColor:'#d4ff00',borderColor:'#d4ff00',cornerStyle:'circle',padding:4});
 ['object:added','object:removed','object:modified','text:editing:exited'].forEach(n=>C.on(n,snap));
-['selection:created','selection:updated','selection:cleared'].forEach(n=>C.on(n,()=>{{const a=C.getActiveObject();if(ER.on&&a)ER.last=a}pp();L()}));
+['selection:created','selection:updated','selection:cleared'].forEach(n=>C.on(n,()=>{{const a=C.getActiveObject();if(ER.on&&a)ER.last=a;if(a!==LASTSEL){LASTSEL=a;OPEN.clear()}}pp();L()}));
 C.on('text:changed',e=>{refx(e.target)});touch();snapInit()}
 await Promise.all(FONTS.map(f=>document.fonts.load('24px "'+f+'"').catch(()=>0)));fabric.charWidthsCache={};
 busy=1;C.clear();C.backgroundColor='#0d0d12';
@@ -213,7 +219,8 @@ if(!h)['eo','po'].forEach(k=>{if(o[k]&&IMG[o[k]])q[k+'src']=IMGS(o[k])});
 ['_f','_s','_k','win','fd','cv'].forEach(k=>{if(o[k])q[k]=JSON.parse(JSON.stringify(o[k]))});if(o.win)q.fill=o.col||'#ffffff'});return j}
 const IMGS=id=>{const v=IMG[id];return typeof v=='string'?v:(v&&v.toDataURL?v.toDataURL('image/png'):undefined)};
 function gcImg(){const u=new Set(),add=q=>{['iid','eo','po'].forEach(k=>q[k]&&u.add(q[k]));if(q.win&&q.win.i)u.add(q.win.i)};H.forEach(j=>j.objects.forEach(add));C.getObjects().forEach(add);Object.keys(IMG).forEach(k=>{if(!u.has(k))delete IMG[k]});Object.keys(ELS).forEach(k=>{if(!u.has(k))delete ELS[k]})}
-function snap(){if(busy||!PJ)return;try{const j=ser(1),s=JSON.stringify(j);if(hi>=0&&HS[hi]===s)return;H=H.slice(0,hi+1);HS=HS.slice(0,hi+1);H.push(j);HS.push(s);if(H.length>40){H.shift();HS.shift()}hi=H.length-1;gcImg();L();save()}catch(e){console.error('snap',e)}}
+function imgTrim(){const cnt=()=>{let b=0;Object.values(IMG).forEach(v=>{b+=typeof v=='string'?v.length*2:(v&&v.width?v.width*v.height*4:0)});return b};let b=cnt();while(b>6e8&&H.length>4){H.shift();HS.shift();hi=Math.max(0,hi-1);gcImg();b=cnt()}}
+function snap(){if(busy||!PJ)return;try{const j=ser(1),s=JSON.stringify(j);if(hi>=0&&HS[hi]===s)return;H=H.slice(0,hi+1);HS=HS.slice(0,hi+1);H.push(j);HS.push(s);if(H.length>40){H.shift();HS.shift()}hi=H.length-1;gcImg();imgTrim();L();save()}catch(e){console.error('snap',e)}}
 function undo(){JQ=JQ.then(()=>jump1(hi-1)).catch(e=>console.error(e))}
 function redo(){JQ=JQ.then(()=>jump1(hi+1)).catch(e=>console.error(e))}
 function jump(i){JQ=JQ.then(()=>jump1(i)).catch(e=>console.error(e));return JQ}
@@ -251,7 +258,7 @@ if(t=='grid'){$('#gr').hidden=!$('#gr').hidden;e.target.closest("button").classL
 if(t=='sv'){if(DT)await flush();else $('#st').textContent='guardado ✓'}
 if(t=='var'){await flush();const n={...PJ,id:uid(),name:PJ.name+' · var',t:Date.now(),c:Date.now()};await put(n);open(n)}
 if(t=='tx')txm();
-if(t=='er'){ER.on?erOff():erOn()}
+if(t=='er'||t=='pa'){const m=t=='pa'?'p':'e';if(ER.on&&((m=='p')==(ER.mode=='p')))erOff();else if(ER.on)erMode(m);else erOn(m)}
 if(t=='rs')rsM();
 if(t=='fc')toggleFocus();
 if(t=='sn'){SN=!SN;snapRot();e.target.closest('button').classList.toggle('on',SN);gd()}
@@ -299,7 +306,7 @@ const ct=(l,k,i,d)=>`<div class=ct><label>${l}<button class=rs data-rs="${k}" da
 const rg=(l,k,a,b,s,v,d=a)=>ct(l,k,`<input type=range data-k=${k} min=${a} max=${b} step=${s} value=${v}>`,d);
 const col=(l,k,v,d)=>ct(l,k,`<input type=color data-k=${k} value="${v}">`,d);
 const sl=(l,k,o,v,d)=>ct(l,k,`<select data-k=${k}>${o.map(x=>`<option value="${x[0]}"${x[0]==v?' selected':''}>${x[1]}`).join('')}</select>`,d);
-const OPEN=new Set();try{JSON.parse(localStorage.pl_open||'[]').forEach(x=>OPEN.add(x))}catch(e){}
+const OPEN=new Set();let LASTSEL=null;
 const sec=(t,b)=>`<details data-t="${t}"${OPEN.has(t)?' open':''}><summary>${t}</summary>${b}</details>`;
 const hx=(r,g,b)=>'#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join(''),rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
 function pp(){const o=C.getActiveObject(),s=$('#pp');{const sn=$('#shn');if(sn)sn.textContent=PS?'Perspectiva':ER.on?'Borrador':o?(o.name||o.type):'Sin selección'}if(PS){s.innerHTML=psPanel();return}if(ER.on){s.innerHTML=erPanel();return}
@@ -317,7 +324,7 @@ if(T)h+=sec('Texto',`<div class=ct><label>Contenido</label><textarea data-k=tx r
 if(I)h+=sec('Color y ajustes',rg('Brillo','br',-100,100,1,f.br||0,0)+rg('Contraste','co',-100,100,1,f.co||0,0)+rg('Saturación','sa',-100,100,1,f.sa||0,0)+rg('Temperatura','te',-100,100,1,f.te||0,0)+rg('Desenfoque','bl',0,100,1,f.bl||0,0)
 +sl('Escala de grises','gr',[['0','No'],['1','Sí']],f.gr?'1':'0','0')+'<div class=r><button data-a=rsf>Restablecer todos los ajustes de color</button></div>',1)
 +sec('Sombra y borde',rg('Sombra','sb',0,100,1,sh.b||0,0)+col('Color de sombra','sc2',sh.c||'#000000','#000000')+rg('Borde','bw',0,Math.round(PJ.w/20),1,o.strokeWidth||0,0)+col('Color de borde','bc',o.stroke||'#ffffff','#ffffff'))
-+sec('Quitar fondo',col('Color a borrar','kc',k.c,'#ffffff')+'<div class=r><button data-a=pick>Tomar color de la esquina</button></div>'+rg('Tolerancia','kt',0,100,1,k.t,25)+rg('Suavizado del borde','kf',0,100,1,k.f,10)
++sec('Quitar fondo','<small class=hp>Automático: la IA detecta la figura principal (una persona o un objeto) y borra el fondo. Se procesa en tu dispositivo: la imagen no se sube a ningún servidor. La primera vez descarga el modelo de internet (unos 40 a 80 MB). Usa la librería @imgly/background-removal (licencia AGPL).</small><div class=r><button data-a=ai class=pri>Quitar el fondo automáticamente (IA)</button></div>'+sl('Calidad de la IA','aim',[['isnet_quint8','Rápida (~40 MB, puede dejar algún defecto)'],['isnet_fp16','Mejor calidad (~80 MB)']],AIM,'isnet_fp16')+'<small id=aist class=hp style="color:var(--a)"></small><div class=r><button data-a=keyrs>Restaurar imagen original</button></div><label>Por color (fondo liso)</label>'+col('Color a borrar','kc',k.c,'#ffffff')+'<div class=r><button data-a=pick>Tomar color de la esquina</button></div>'+rg('Tolerancia','kt',0,100,1,k.t,25)+rg('Suavizado del borde','kf',0,100,1,k.f,10)
 +sl('Qué borrar','km',[['edge','Solo el fondo (conectado a los bordes)'],['all','Todo ese color en la imagen']],k.m,'edge')+'<div class=r><button data-a=keyap>Quitar fondo</button><button data-a=keyrs>Restaurar imagen original</button></div>');
 {const st=s.scrollTop;s.innerHTML=h;s.scrollTop=st}}
 function filt(o){const f=o._f||(o._f={}),F=fabric.Image.filters,a=[];
@@ -327,19 +334,19 @@ if(f.gr)a.push(new F.Grayscale());if(f.bl)a.push(new F.Blur({blur:f.bl/100*.2}))
 function setp(el){const k=el.dataset.k,v=el.value;if(!k||(el.type=='number'&&v===''))return;
 if(k=='bg'){C.backgroundColor=v;PJ.bgc=v;bgc();C.requestRenderAll();return}
 if(k=='bgm'){C.backgroundColor=v=='t'?'':(PJ.bgc||'#0d0d12');bgc();C.requestRenderAll();return}
-if(ER.on&&['ers','ersz','erh','ero'].includes(k)){if(k=='ers'){ER.scope=v;pp();L()}else if(k=='ersz')ER.size=+v;else if(k=='erh')ER.hard=+v;else ER.op=+v;return}
+if(ER.on&&['ers','ersz','erh','ero','erc','erl','erp'].includes(k)){if(k=='ers'){ER.scope=v;if(ER.mode=='p')ER.pscope=v;else ER.escope=v;pp();L()}else if(k=='ersz')ER.size=+v;else if(k=='erh')ER.hard=+v;else if(k=='ero')ER.op=+v;else if(k=='erc')ER.col=v;else if(k=='erl')ER.lupa=v=='1';else ER.lock=v=='1';return}
 const o=C.getActiveObject();if(!o)return;o._f=o._f||{};o._s=o._s||{};o._k=o._k||{c:'#ffffff',t:25,f:10,m:'edge'};
 const ff=()=>{o._f[k]=+v;filt(o)};
 const cvf=key=>()=>{o.cv[key]=+v;o.initDimensions();o.setCoords();syncPf()};
 const m={rf:()=>o.set('fill',v),rvc:()=>{const c=C.getObjects().find(q=>q.lid==o.rvid);if(c)c.set('fill',v)},pfa:()=>{if(!v)return;const t=C.getObjects().find(q=>q.lid==v);if(!t)return;if(t.shp&&!t.pf){toast('Esa capa ya tiene un recorte con forma. Quitá el recorte primero.');return}t.pf=LID(o);syncPf();pp()},
-cvm:()=>{if(v=='0'){if(o.cv&&o.cv.m)o.width=o.w0||o.width;o.cv=null;o.editable=true}else{if(!o.cv||!o.cv.m)o.w0=o.width;o.cv={m:v,k:(o.cv&&o.cv.k)||60,s:0,a:60,l:100,g:1.2};o.editable=false}o.initDimensions();o.setCoords();refx(o);pp()},cvk:cvf('k'),cvs:cvf('s'),cva:cvf('a'),cvl:cvf('l'),cvg:cvf('g'),
+cvm:()=>{if(v=='0'){if(o.cv&&o.cv.m)o.width=o.w0||o.width;o.cv=null;o.editable=true}else{if(!o.cv||!o.cv.m)o.w0=o.width;o.cv={m:v,k:(o.cv&&o.cv.k)||60,s:0,a:60,l:100,g:1.2,r:100};o.editable=false}o.initDimensions();o.setCoords();refx(o);pp()},cvr:cvf('r'),cvk:cvf('k'),cvs:cvf('s'),cva:cvf('a'),cvl:cvf('l'),cvg:cvf('g'),
 op:()=>o.set('opacity',v/100),an:()=>{let a=+v;if(SN){const n=Math.round(a/90)*90;if(Math.abs(a-n)<5){a=n;el.value=n}}o.rotate(a%360);o.setCoords()},bm:()=>o.set('globalCompositeOperation',v),tx:()=>{o.set('text',v);refx(o)},ft:()=>font(o,v),sz:()=>{o.set('fontSize',+v);refx(o)},col:()=>{o.col=v;refx(o)},
 sp:()=>o.set('charSpacing',+v),lh:()=>o.set('lineHeight',+v),al:()=>o.set('textAlign',v),sc:()=>{o.sc=v;refx(o)},sw:()=>{o.sw=+v;refx(o)},
 fx:()=>{if(v=='pixel'||v=='gothic'){font(o,v=='pixel'?'Press Start 2P':'UnifrakturCook');fx(o,'normal')}else fx(o,v)},fv:()=>fx(o,o.fx||'normal',v),so:()=>{o.paintFirst=v=='out'?'stroke':'fill'},hc:()=>{o.hc=v;fx(o,o.fx||'normal')},hw:()=>{o.hw=+v;fx(o,o.fx||'normal')},
 fd:()=>{o.fd=o.fd||{on:0,c:null,o:0,a:90,l:100};o.fd.on=v=='1';fx(o,o.fx||'normal');pp()},fc:()=>{FD(o).c=v;fx(o,o.fx||'normal')},fo:()=>{FD(o).o=+v;fx(o,o.fx||'normal')},fa:()=>{FD(o).a=+v;fx(o,o.fx||'normal');document.querySelectorAll('#pp [data-a=fdir]').forEach(b=>b.classList.toggle('on',+b.dataset.v==Math.round(+v)))},fl:()=>{FD(o).l=+v;fx(o,o.fx||'normal')},fs:()=>{FD(o).s=+v;fx(o,o.fx||'normal')},wi:()=>{o.win=v?{...(o.win||{s:100,x:0,y:0}),i:v}:null;fx(o,o.fx||'normal')},ws:()=>{if(o.win){o.win.s=+v;fx(o,o.fx||'normal')}},wx:()=>{if(o.win){o.win.x=+v;fx(o,o.fx||'normal')}},wy:()=>{if(o.win){o.win.y=+v;fx(o,o.fx||'normal')}},bd:()=>{o.bd=v=='0'?null:v;o.bdv=o.bdv||50;fx(o,o.fx||'normal')},bdv:()=>{o.bdv=+v},
 br:ff,co:ff,sa:ff,te:ff,bl:ff,gr:()=>{o._f.gr=v=='1';filt(o)},
 sb:()=>{o._s.b=+v;shi(o)},sc2:()=>{o._s.c=v;shi(o)},bw:()=>o.set('strokeWidth',+v),bc:()=>o.set('stroke',v),
-px:()=>{const q=o.getPointByOrigin('left','top');o.setPositionByOrigin(new fabric.Point(+v,q.y),'left','top');o.setCoords()},py:()=>{const q=o.getPointByOrigin('left','top');o.setPositionByOrigin(new fabric.Point(q.x,+v),'left','top');o.setCoords()},pw:()=>sz(o,+v,0),ph:()=>sz(o,0,+v),kc:()=>o._k.c=v,kt:()=>o._k.t=+v,kf:()=>o._k.f=+v,km:()=>o._k.m=v};
+px:()=>{const q=o.getPointByOrigin('left','top');o.setPositionByOrigin(new fabric.Point(+v,q.y),'left','top');o.setCoords()},py:()=>{const q=o.getPointByOrigin('left','top');o.setPositionByOrigin(new fabric.Point(q.x,+v),'left','top');o.setCoords()},pw:()=>sz(o,+v,0),ph:()=>sz(o,0,+v),aim:()=>{AIM=v},kc:()=>o._k.c=v,kt:()=>o._k.t=+v,kf:()=>o._k.f=+v,km:()=>o._k.m=v};
 m[k]&&m[k]();C.requestRenderAll()}
 function shi(o){const s=o._s;o.shadow=s.b?new fabric.Shadow({color:s.c||'#000',blur:s.b*2,offsetX:s.b/2,offsetY:s.b/2}):null}
 $('#side').addEventListener('input',e=>setp(e.target));
@@ -349,22 +356,22 @@ if(rs){const i=rs.closest('.ct').querySelector('[data-k]');i.value=rs.dataset.d;
 const a=e.target.dataset.a,o=C.getActiveObject();if(a=='psmg'){PS.mag=!PS.mag;pp();return}
 if(a=='psal'){const v=e.target.dataset.v,q=PS.q.map(p=>p.slice());if(v=='t'){const y=(q[0][1]+q[1][1])/2;q[0][1]=y;q[1][1]=y}else if(v=='b'){const y=(q[2][1]+q[3][1])/2;q[2][1]=y;q[3][1]=y}else if(v=='l'){const x=(q[0][0]+q[3][0])/2;q[0][0]=x;q[3][0]=x}else{const x=(q[1][0]+q[2][0])/2;q[1][0]=x;q[2][0]=x}
 if(convex(q)){PS.q=q;psPos();psApplyNow(true)}else toast('No se puede alinear: las esquinas se cruzarían.');return}
-if(a=='psok'){psOff(1);return}if(a=='psno'){psOff(0);return}if(a=='psrs'){PS.q=PS.q0.map(p=>p.slice());psPos();psApplyNow(true);return}if(a=='erm'){ER.mode=e.target.dataset.v;pp();return}if(a=='erx'){erOff();return}if(!a||!o)return;
+if(a=='psok'){psOff(1);return}if(a=='psno'){psOff(0);return}if(a=='psrs'){PS.q=PS.q0.map(p=>p.slice());psPos();psApplyNow(true);return}if(a=='erm'){erMode(e.target.dataset.v);return}if(a=='erx'){erOff();return}if(!a||!o)return;
 if(a=='fh')o.set('flipX',!o.flipX);if(a=='fv')o.set('flipY',!o.flipY);
 if(a=='ctr'){o.set({originX:'center',originY:'center',left:PJ.w/2,top:PJ.h/2});o.setCoords()}
 if(a=='rz')fitI(o,'r');if(a=='fl')fitI(o,'f');if(a=='cv')fitI(o,'c');
 if(a=='rsf'){o._f={};filt(o);pp()}
 if(a=='pick'){pickC(o);return}if(a=='keyap'){keyBg(o);return}if(a=='keyrs'){keyRs(o);return}
-if(a=='fdir'){FD(o).a=+e.target.dataset.v;fx(o,o.fx||'normal');pp();C.requestRenderAll();snap();return}if(a=='psp'){psOn(o);return}if(a=='ff'){$('#ff').click();return}if(a=='rev'){o.rvid?revealOff(o):revealOn(o);pp()}if(a=='pfx'){const t=C.getObjects().find(q=>q.lid==e.target.dataset.v);if(t){t.clipPath=null;t.pf=null}pp()}if(a=='fitb'){o.af=true;fitBox(o);refx(o);pp()}if(a=='rast'){if(o.rvid||(o.lid&&C.getObjects().some(q=>q.pf==o.lid))){toast('Quitá primero “Revelar lo de abajo” o las perforaciones de este texto.');return}rast([o]);return}if(a=='mf'){fontsM();return}
+if(a=='fdir'){FD(o).a=+e.target.dataset.v;fx(o,o.fx||'normal');pp();C.requestRenderAll();snap();return}if(a=='psp'){psOn(o);return}if(a=='ai'){aiCut(o);return}if(a=='ff'){$('#ff').click();return}if(a=='rev'){o.rvid?revealOff(o):revealOn(o);pp()}if(a=='pfx'){const t=C.getObjects().find(q=>q.lid==e.target.dataset.v);if(t){t.clipPath=null;t.pf=null}pp()}if(a=='fitb'){o.af=true;fitBox(o);refx(o);pp()}if(a=='rast'){if(o.rvid||(o.lid&&C.getObjects().some(q=>q.pf==o.lid))){toast('Quitá primero “Revelar lo de abajo” o las perforaciones de este texto.');return}rast([o]);return}if(a=='mf'){fontsM();return}
 if(a=='crop'){cropUI(o);return}if(a=='lkp'){LK=!LK;C.uniformScaling=LK;pp();return}
 if(a=='eq'){const q=C.getObjects().map((x,i)=>[x,i]).filter(t=>t[0]!==o).reverse();M('<h3>Igualar a otra capa</h3><small class=hp>Esta capa copia la posición, el tamaño y la rotación de la capa que elijas.</small>'+q.map(t=>`<button data-eq="${t[1]}">${esc(t[0].name||t[0].type)}</button>`).join('')+'<button>Cancelar</button>');return}
 if(a=='dup')dupo(o);if(a=='del'){C.remove(o);C.discardActiveObject()}C.requestRenderAll();snap()});
 function dupo(o){o.clone(c=>{c.set({left:o.left+30,top:o.top+30,name:(o.name||'')+' copia'});c.lid=uid();if(c.rvid)c.rvid=null;if(c.pf){c.pf=null;c.clipPath=null}C.add(c);C.setActiveObject(c);if(c.type=='textbox')refx(c)},PR)}
 /* ---------- capas ---------- */
 function L(){if(!C)return;const a=C.getActiveObject(),B=(c,t,i,l)=>`<button data-a=${c} title="${t}"><i>${i}</i><em>${l}</em></button>`;
-$('#ly').innerHTML=C.getObjects().map((o,i)=>{const q=o.getPointByOrigin('left','top');return `<div class="ly${o==a?' sel':''}" data-i=${i}><span data-a=sel>${esc(o.name||o.type)}<small>X ${Math.round(q.x)} · Y ${Math.round(q.y)} · ${Math.round(o.getScaledWidth())}×${Math.round(o.getScaledHeight())}</small></span>`+(ER.on&&ER.scope=='chk'?(o.type=='image'?`<label class=erk><input type=checkbox data-a=erk ${ER.set.has(o)?'checked':''}> afectar con el borrador</label>`:'<small>texto: el borrador no lo afecta</small>'):'')
+$('#ly').innerHTML=C.getObjects().map((o,i)=>{const q=o.getPointByOrigin('left','top');return `<div class="ly${o==a?' sel':''}" data-i=${i}><span data-a=sel>${esc(o.name||o.type)}<small>X ${Math.round(q.x)} · Y ${Math.round(q.y)} · ${Math.round(o.getScaledWidth())}×${Math.round(o.getScaledHeight())}</small></span>`+(ER.on&&ER.scope=='chk'?(o.type=='image'?`<label class=erk><input type=checkbox data-a=erk ${ER.set.has(o)?'checked':''}> afectar con el pincel</label>`:'<small>texto: el pincel no lo afecta</small>'):'')
 +B('edit','Seleccionar esta capa y abrir sus propiedades','◎','Editar')+B('thru','Atravesar: los toques en el lienzo pasan de largo y no seleccionan esta capa','⇩'+(o.thru?'✓':''),'Atravesar')+B('vis','Mostrar u ocultar esta capa',o.visible?'◉':'○','Ver')+B('lk','Bloquear o desbloquear',o.lockMovementX?'🔒':'🔓','Bloquear')+B('up','Subir una posición','▲','Subir')+B('dn','Bajar una posición','▼','Bajar')+B('ren','Cambiar el nombre','✎','Nombre')+B('dup','Duplicar','⎘','Duplicar')+B('del','Eliminar','✕','Borrar')+'</div>'}).reverse().join('')}
-$('#ly').onclick=e=>{const bt=e.target.closest('[data-a]'),a=bt&&bt.dataset.a,r=e.target.closest('.ly');if(!a||!r)return;const o=C.item(+r.dataset.i);if(!o)return;
+$('#ly').onclick=e=>{const bt=e.target.closest('[data-a]'),a=bt&&bt.dataset.a,r=e.target.closest('.ly');if(!a||!r)return;const o=C.item(+r.dataset.i);if(!o)return;const top0=r.getBoundingClientRect().top,sd=$('#side');
 if(a=='erk'){ER.set.has(o)?ER.set.delete(o):ER.set.add(o)}
 if(a=='sel'&&o.visible)C.setActiveObject(o);
 if(a=='edit'){C.setActiveObject(o);$('#side').dataset.tab='p';stabs()}
@@ -374,11 +381,24 @@ if(a=='lk'){const b=!o.lockMovementX;o.set({lockMovementX:b,lockMovementY:b,lock
 if(a=='up')C.bringForward(o);if(a=='dn')C.sendBackwards(o);
 if(a=='ren'){const n=prompt('Nombre de la capa',o.name||'');if(n)o.name=n}
 if(a=='dup')dupo(o);if(a=='del'){C.remove(o);C.discardActiveObject()}
-C.requestRenderAll();if(a!='sel'&&a!='edit'&&a!='erk'){snap()}pp();L()};
+C.requestRenderAll();if(a!='sel'&&a!='edit'&&a!='erk'){snap()}pp();L();if(a!='del'){const r2=document.querySelector('#ly .ly[data-i="'+C.getObjects().indexOf(o)+'"]');if(r2)sd.scrollTop+=r2.getBoundingClientRect().top-top0}};
 /* ---------- exportar ---------- */
-function xp(){const{w,h}=PJ;M(`<h3>Exportar</h3><label>Formato</label><select id=xf><option>png<option>jpg</select><label>Calidad (JPG)</label><input id=xq type=range min=50 max=100 value=92><label>Tamaño</label><select id=xs><option value=1>100% · ${w}×${h}<option value=.75>75% · ${Math.round(w*.75)}×${Math.round(h*.75)}<option value=.5>50% · ${Math.round(w*.5)}×${Math.round(h*.5)}<option value=.25>25% · ${Math.round(w*.25)}×${Math.round(h*.25)}</select><label style="display:flex;gap:8px;align-items:center"><input type=checkbox id=xt style="width:auto;min-height:0"> Fondo transparente (solo PNG)</label><small class=hp>Con fondo transparente, los modos de fusión (Multiplicar, Superponer…) pueden verse distintos que sobre el fondo del lienzo. El JPG no admite transparencia.</small><button id=xg>Descargar</button><small style="color:#8e96aa;display:block;margin-top:8px">Si el celular falla con tamaños grandes, elegí un tamaño menor.</small>`);
-$('#xf').onchange=()=>{$('#xt').disabled=$('#xf').value=='jpg'};$('#xg').onclick=()=>{C.discardActiveObject();C.requestRenderAll();const m=+$('#xs').value,j=$('#xf').value=='jpg';
-try{const tp=$('#xt').checked&&!j,bg0=C.backgroundColor;if(tp)C.backgroundColor='';const el=C.toCanvasElement(m/z);C.backgroundColor=bg0;el.toBlob(b=>{if(!b)return alert('No se pudo exportar. Probá un tamaño menor.');const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=PJ.name+(j?'.jpg':'.png');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);$('#dl').hidden=1},j?'image/jpeg':'image/png',$('#xq').value/100)}catch(x){alert('Error al exportar: '+x.message+'. Probá un tamaño menor.')}}}
+function xp(){const{w,h}=PJ,act=C.getActiveObject(),sel=act?(act.type=='activeSelection'?act.getObjects().slice():[act]):[];
+const pad=o=>{const sh=o.shadow;return 4+(sh?(sh.blur||0)+Math.max(Math.abs(sh.offsetX||0),Math.abs(sh.offsetY||0)):0)};
+function plan(what){const os=C.getObjects();if(what=='all'||!sel.length)return null;const idx=sel.map(o=>os.indexOf(o)).filter(i=>i>=0),mn=Math.min(...idx),inc=new Set(what=='solo'?sel:os.filter((o,i)=>i>=mn&&(o.visible||sel.includes(o))));sel.forEach(o=>inc.add(o));
+let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;inc.forEach(o=>{const b=o.getBoundingRect(true,true),pd=pad(o);x0=Math.min(x0,b.left-pd);y0=Math.min(y0,b.top-pd);x1=Math.max(x1,b.left+b.width+pd);y1=Math.max(y1,b.top+b.height+pd)});return{inc,box:{left:x0,top:y0,width:x1-x0,height:y1-y0}}}
+M(`<h3>Exportar</h3><label>Qué exportar</label><select id=xw><option value=all>Todo el proyecto</option>${sel.length?'<option value=solo>Solo la capa seleccionada</option><option value=up>La capa seleccionada con todo lo que tiene encima</option>':''}</select><small class=hp id=xwh></small>
+<div id=xcw hidden><label style="display:flex;gap:8px;align-items:center"><input type=checkbox id=xc checked style="width:auto;min-height:0"> Recortar al contorno de la capa</label></div>
+<label>Formato</label><select id=xf><option>png<option>jpg</select><label>Calidad (JPG)</label><input id=xq type=range min=50 max=100 value=92><label>Tamaño</label><select id=xs></select>
+<label style="display:flex;gap:8px;align-items:center"><input type=checkbox id=xt style="width:auto;min-height:0"> Fondo transparente (solo PNG)</label><small class=hp>Con fondo transparente, los modos de fusión (Multiplicar, Superponer…) pueden verse distintos que sobre el fondo del lienzo. El JPG no admite transparencia.</small><button id=xg>Descargar</button><small style="color:#8e96aa;display:block;margin-top:8px">Si el celular falla con tamaños grandes, elegí un tamaño menor.</small>`);
+const xd=()=>{const pl=plan($('#xw').value),crop=pl&&$('#xc').checked,W=crop?pl.box.width:w,H=crop?pl.box.height:h,cur=$('#xs').value||'1';$('#xs').innerHTML=[1,.75,.5,.25].map(f=>`<option value=${f}${cur==String(f)?' selected':''}>${Math.round(f*100)}% · ${Math.round(W*f)}×${Math.round(H*f)}`).join('')};
+xd();
+$('#xw').onchange=()=>{const v=$('#xw').value;$('#xcw').hidden=v=='all';$('#xwh').textContent=v=='solo'?'Se exporta solo esa capa, sin las demás.':v=='up'?'Se exporta esa capa y todo lo que está por encima de ella.':'';if(v!='all')$('#xt').checked=true;xd()};
+$('#xc').onchange=xd;$('#xf').onchange=()=>{$('#xt').disabled=$('#xf').value=='jpg'};
+$('#xg').onclick=()=>{C.discardActiveObject();C.requestRenderAll();const what=$('#xw').value,m=+$('#xs').value,j=$('#xf').value=='jpg',pl=plan(what),crop=pl&&$('#xc').checked,os=C.getObjects(),vis=os.map(o=>o.visible),bg0=C.backgroundColor,back=()=>{os.forEach((o,i)=>{o.visible=vis[i]});C.backgroundColor=bg0};
+try{if(pl)os.forEach(o=>{o.visible=pl.inc.has(o)});if($('#xt').checked&&!j)C.backgroundColor='';
+const el=crop?C.toCanvasElement(m/z,{left:pl.box.left*z,top:pl.box.top*z,width:pl.box.width*z,height:pl.box.height*z}):C.toCanvasElement(m/z);back();if(sel.length==1)C.setActiveObject(sel[0]);else if(sel.length>1)C.setActiveObject(new fabric.ActiveSelection(sel,{canvas:C}));
+el.toBlob(b=>{if(!b)return alert('No se pudo exportar. Probá un tamaño menor.');const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=PJ.name+(pl&&sel[0]?' - '+(sel[0].name||'capa'):'')+(j?'.jpg':'.png');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);$('#dl').hidden=1},j?'image/jpeg':'image/png',$('#xq').value/100)}catch(x){back();alert('Error al exportar: '+x.message+'. Probá un tamaño menor.')}}}
 /* ---------- ayudas ---------- */
 let HP=1,SN=true;try{HP=localStorage.pl_help!='0'}catch(e){}
 function hp(){document.body.classList.toggle('nohelp',!HP)}hp();
@@ -642,35 +662,46 @@ $('#tbf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
 THIMG=c.toDataURL('image/jpeg',.8);await put({id:'theme:bg',tbg:1,data:THIMG});TH.bg='img';thSave();applyTheme();if(!$('#dl').hidden)thM()};im.src=URL.createObjectURL(f)};
 
 /* ---------- borrador ---------- */
-const ER={on:0,mode:'e',scope:'sel',size:60,hard:80,op:100,last:null,set:new Set(),drag:null,cancel:0,warned:0};
+const ER={on:0,mode:'e',scope:'sel',pscope:'top',escope:'sel',size:60,hard:80,op:100,col:'#ff2bd6',lupa:matchMedia('(pointer:coarse)').matches,lock:true,last:null,set:new Set(),drag:null,cancel:0,warned:0};
 function bgc(){const w=$('#wrap');if(w&&C)w.classList.toggle('tr',!C.backgroundColor)}
 function toast(t,act,fn){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e)}e.innerHTML='';const sp=document.createElement('span');sp.textContent=t;e.appendChild(sp);if(act){const b=document.createElement('button');b.textContent=act;b.onclick=()=>{e.style.display='none';fn()};e.appendChild(b)}e.style.display='flex';clearTimeout(toast.t);toast.t=setTimeout(()=>{e.style.display='none'},4500)}
 const erOkImg=o=>o.type=='image'&&o.visible&&!o.lockMovementX;
-function ERT(){const all=C.getObjects();if(ER.scope=='all')return all.filter(erOkImg);if(ER.scope=='chk')return all.filter(o=>ER.set.has(o)&&erOkImg(o));const a=C.getActiveObject()||ER.last;return a&&a.type=='image'&&C.getObjects().includes(a)&&erOkImg(a)?[a]:[]}
+function paintLayer(create){const os=C.getObjects();if(ER.scope=='top'){const l=os[os.length-1];if(l&&l.pl)return l;return create?mkPaint(os.length):null}
+const a=C.getActiveObject()||ER.last;if(!a||!os.includes(a)){if(create)toast('Elegí primero una capa desde el panel de capas (botón “Editar”).');return null}if(a.pl)return a;const i=os.indexOf(a)+1,n=os[i];if(n&&n.pl)return n;return create?mkPaint(i):null}
+function mkPaint(idx){const sc=Math.min(1,2048/Math.max(PJ.w,PJ.h)),el=document.createElement('canvas');el.width=Math.max(2,Math.round(PJ.w*sc));el.height=Math.max(2,Math.round(PJ.h*sc));
+const im=new fabric.Image(el,{left:0,top:0,originX:'left',originY:'top',scaleX:PJ.w/el.width,scaleY:PJ.h/el.height,name:'Pintura',pl:1,thru:true,evented:false,_f:{},_s:{}});C.insertAt(im,idx);return im}
+function ERT(create){const all=C.getObjects();if(ER.mode=='p'&&(ER.scope=='top'||ER.scope=='above')){const l=paintLayer(create);return l?[l]:[]}if(ER.scope=='all')return all.filter(erOkImg);if(ER.scope=='chk')return all.filter(o=>ER.set.has(o)&&erOkImg(o));const a=C.getActiveObject()||ER.last;return a&&a.type=='image'&&C.getObjects().includes(a)&&erOkImg(a)?[a]:[]}
 function ERX(){const all=C.getObjects().filter(o=>o.type=='textbox'&&o.visible&&!o.lockMovementX);if(ER.scope=='all')return all;if(ER.scope=='chk')return all.filter(o=>ER.set.has(o));const a=C.getActiveObject()||ER.last;return a&&a.type=='textbox'&&C.getObjects().includes(a)?[a]:[]}
 const snapCv=c=>{const n=document.createElement('canvas');n.width=c.width;n.height=c.height;n.getContext('2d').drawImage(c,0,0);return n};
 function erPrep(o){if(o._ew&&o._originalElement===o._ew)return;if(o._ew)o.eo=null;const el=o._originalElement,w=el.naturalWidth||el.width,h=el.naturalHeight||el.height,wk=document.createElement('canvas');wk.width=w;wk.height=h;wk.getContext('2d').drawImage(el,0,0);
-if(!o.eo){o.eo=uid();o._eoC=snapCv(wk);IMG[o.eo]=o._eoC}else{const v=IMG[o.eo];if(typeof v=='string'){const im=new Image();im.onload=()=>{o._eoC=im};im.src=v}else o._eoC=v}
+if(o.pl){}else if(!o.eo){o.eo=uid();o._eoC=snapCv(wk);IMG[o.eo]=o._eoC}else{const v=IMG[o.eo];if(typeof v=='string'){const im=new Image();im.onload=()=>{o._eoC=im};im.src=v}else o._eoC=v}
 o._ew=wk;o.setElement(wk,{width:o.width,height:o.height})}
 function erStamp(o,p,rad){const m=fabric.util.invertTransform(o.calcTransformMatrix()),q=fabric.util.transformPoint(p,m),x=q.x+o.width/2+o.cropX,y=q.y+o.height/2+o.cropY,sc=(Math.abs(o.scaleX)+Math.abs(o.scaleY))/2,r=Math.max(.5,rad/sc),c=o._ew.getContext('2d'),h=Math.min(.97,ER.hard/100),a=ER.op/100;
 if(ER.mode=='e'){c.save();c.globalCompositeOperation='destination-out';const g=c.createRadialGradient(x,y,r*h,x,y,r);g.addColorStop(0,`rgba(0,0,0,${a})`);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);c.restore()}
+else if(ER.mode=='p'){const cc=cvRGB(ER.col);c.save();c.globalCompositeOperation=(ER.lock&&!o.pl)?'source-atop':'source-over';const g=c.createRadialGradient(x,y,r*h,x,y,r);g.addColorStop(0,`rgba(${cc.join(',')},${a})`);g.addColorStop(1,`rgba(${cc.join(',')},0)`);c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);c.restore()}
 else if(o._eoC){const sz=Math.max(2,Math.ceil(r*2)),t=document.createElement('canvas');t.width=t.height=sz;const u=t.getContext('2d');u.drawImage(o._eoC,x-r,y-r,sz,sz,0,0,sz,sz);u.globalCompositeOperation='destination-in';const g=u.createRadialGradient(r,r,r*h,r,r,r);g.addColorStop(0,`rgba(0,0,0,${a})`);g.addColorStop(1,'rgba(0,0,0,0)');u.fillStyle=g;u.fillRect(0,0,sz,sz);c.drawImage(t,x-r,y-r)}
 o.dirty=true}
 function erSeg(a,b){const rad=ER.size/2,st=Math.max(1,rad*.3),d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.max(1,Math.ceil(d/st));for(let i=1;i<=n;i++){const p={x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n};ER.drag.t.forEach(o=>erStamp(o,p,rad))}C.requestRenderAll()}
 function rast(list){list.forEach(o=>{const b=o.getBoundingRect(true,true),idx=C.getObjects().indexOf(o),m=Math.min(2,2048/Math.max(b.width,b.height));o.cloneAsImage(im=>{im.set({originX:'left',originY:'top',left:b.left,top:b.top,scaleX:b.width/im.width,scaleY:b.height/im.height,name:o.name||'Texto',globalCompositeOperation:o.globalCompositeOperation,opacity:o.opacity,_f:{},_s:{}});C.remove(o);C.insertAt(im,idx);C.setActiveObject(im);C.requestRenderAll();pp();L()},{multiplier:m,enableRetinaScaling:false})})}
 function erWarn(p){ERX().forEach(o=>{if(!o._erw&&o.containsPoint(p,null,true)){o._erw=1;toast('Este texto no se borra con el pincel: es texto, no una imagen.','Convertir en imagen',()=>rast([o]))}})}
 function erInit(){
-C.on('mouse:down',e=>{if(!ER.on||ER.cancel)return;erWarn(e.absolutePointer);const t=ERT();if(!t.length){if(!ERX().length)toast('Elegí una capa de imagen (o cambiá a “capas marcadas” o “todas”).');return}t.forEach(erPrep);ER.drag={last:e.absolutePointer,moved:0,t}});
+C.on('mouse:down',e=>{if(!ER.on||ER.cancel)return;erWarn(e.absolutePointer);const t=ERT(true);if(!t.length){if(!ERX().length)toast('Elegí una capa de imagen (o cambiá a “capas marcadas” o “todas”).');return}t.forEach(erPrep);ER.drag={last:e.absolutePointer,moved:0,t}});
 C.on('mouse:move',e=>{if(!ER.on)return;const c=$('#ercur'),sz=ER.size*z,pt=e.pointer;c.style.display='block';c.style.width=c.style.height=sz+'px';c.style.left=(pt.x-sz/2)+'px';c.style.top=(pt.y-sz/2)+'px';
-if(!ER.drag||ER.cancel)return;const p=e.absolutePointer;erWarn(p);if(!ER.drag.moved){if(Math.hypot(p.x-ER.drag.last.x,p.y-ER.drag.last.y)*z<3)return;ER.drag.moved=1;ER.drag.t.forEach(o=>erStamp(o,ER.drag.last,ER.size/2))}erSeg(ER.drag.last,p);ER.drag.last=p});
-C.on('mouse:up',e=>{const d=ER.drag;ER.drag=null;const was=ER.cancel;ER.cancel=0;if(!ER.on||!d||was)return;if(!d.moved){d.t.forEach(o=>erStamp(o,d.last,ER.size/2));C.requestRenderAll()}
+if(!ER.drag||ER.cancel)return;const p=e.absolutePointer;erWarn(p);if(!ER.drag.moved){if(Math.hypot(p.x-ER.drag.last.x,p.y-ER.drag.last.y)*z<3)return;ER.drag.moved=1;ER.drag.t.forEach(o=>erStamp(o,ER.drag.last,ER.size/2))}erSeg(ER.drag.last,p);ER.drag.last=p;if(ER.lupa){const rc=$('#wrap').getBoundingClientRect();psLoupe({clientX:rc.left+pt.x,clientY:rc.top+pt.y})}});
+C.on('mouse:up',e=>{psLoupeOff();const d=ER.drag;ER.drag=null;const was=ER.cancel;ER.cancel=0;if(!ER.on||!d||was)return;if(!d.moved){d.t.forEach(o=>erStamp(o,d.last,ER.size/2));C.requestRenderAll()}
 d.t.forEach(o=>{o.iid=uid();IMG[o.iid]=snapCv(o._ew);if(o.filters&&o.filters.length)o.applyFilters();o.dirty=true});snap()})}
-function erOn(){C.getObjects().forEach(o=>{o._erw=0});const a=C.getActiveObject();if(a)ER.last=a;ER.on=1;C.discardActiveObject();C.skipTargetFind=true;C.selection=false;C.defaultCursor='crosshair';document.querySelectorAll('[data-t=er]').forEach(b=>b.classList.add('on'));if(MOB())sheet('half');pp();L()}
-function erOff(){ER.on=0;ER.drag=null;C.skipTargetFind=false;C.selection=true;C.defaultCursor='default';$('#ercur').style.display='none';document.querySelectorAll('[data-t=er]').forEach(b=>b.classList.remove('on'));pp();L()}
-function erPanel(){const t=ERT();return `<h3>Borrador</h3><div class=r><button data-a=erm data-v=e class="${ER.mode=='e'?'on':''}">Borrar</button><button data-a=erm data-v=r class="${ER.mode=='r'?'on':''}">Restaurar</button></div>`+sl('Dónde borrar','ers',[['sel','Solo la capa seleccionada'],['chk','Las capas que marque'],['all','Todas las capas visibles']],ER.scope,'sel')+rg('Tamaño del pincel','ersz',2,600,1,ER.size,60)+rg('Dureza del borde','erh',0,100,1,ER.hard,80)+rg('Opacidad del pincel','ero',5,100,1,ER.op,100)
-+`<small class=hp>${ER.scope=='sel'?(t[0]?'Borrando en: '+esc(t[0].name||'imagen')+'.':'Elegí una capa desde el panel de capas (botón “Editar”).'):ER.scope=='chk'?'Marcá la casilla “afectar con el borrador” en las capas de la lista que querés borrar a la vez.':'Un trazo borra en todas las capas de imagen visibles y desbloqueadas.'} Los textos no se borran por píxeles. “Restaurar” devuelve lo que borraste. Dos dedos o la rueda para el zoom.</small><div class=r><button data-a=erx>Terminar y volver a editar</button></div>`}
+function erOn(m){if(m)ER.mode=m;ER.scope=ER.mode=='p'?ER.pscope:ER.escope;C.getObjects().forEach(o=>{o._erw=0});const a=C.getActiveObject();if(a)ER.last=a;ER.on=1;C.discardActiveObject();C.skipTargetFind=true;C.selection=false;C.defaultCursor='crosshair';erBtns();if(MOB())sheet('half');pp();L()}
+function erBtns(){document.querySelectorAll('[data-t=pa]').forEach(b=>b.classList.toggle('on',!!ER.on&&ER.mode=='p'));document.querySelectorAll('[data-t=er]').forEach(b=>b.classList.toggle('on',!!ER.on&&ER.mode!='p'))}
+function erMode(m){ER.mode=m;ER.scope=m=='p'?ER.pscope:ER.escope;erBtns();pp();L()}
+function erOff(){ER.on=0;ER.drag=null;C.skipTargetFind=false;C.selection=true;C.defaultCursor='default';$('#ercur').style.display='none';psLoupeOff();erBtns();pp();L()}
+function erPanel(){const t=ERT(),P=ER.mode=='p',opts=P?[['top','Encima de todo (capa de pintura nueva)'],['above','Encima de la capa seleccionada (capa de pintura nueva)'],['sel','Directo sobre la capa seleccionada'],['chk','Directo sobre las capas que marque'],['all','Directo sobre todas las capas visibles']]:[['sel','Solo la capa seleccionada'],['chk','Las capas que marque'],['all','Todas las capas visibles']],sc=ER.scope,direct=P&&['sel','chk','all'].includes(sc);
+const verb=P?'pintar':'borrar';
+return `<h3>Pincel</h3><div class=r><button data-a=erm data-v=p class="${ER.mode=='p'?'on':''}">Pintar</button><button data-a=erm data-v=e class="${ER.mode=='e'?'on':''}">Borrar</button><button data-a=erm data-v=r class="${ER.mode=='r'?'on':''}">Restaurar</button></div>`
++sl('Dónde '+verb,'ers',opts,sc,P?'top':'sel')+(P?col('Color','erc',ER.col,'#ff2bd6')+(direct?sl('Proteger la transparencia','erp',[['1','Sí: solo pinta donde la capa tiene imagen'],['0','No: pinta también en lo transparente']],ER.lock?'1':'0','1'):''):'')
++rg('Tamaño del pincel','ersz',2,600,1,ER.size,60)+rg('Dureza del borde','erh',0,100,1,ER.hard,80)+rg('Opacidad del pincel','ero',5,100,1,ER.op,100)+sl('Lupa (zoom) mientras '+(P?'pintás':'borrás'),'erl',[['1','Activada'],['0','Desactivada']],ER.lupa?'1':'0',ER.lupa?'1':'0')
++`<small class=hp>${sc=='top'?'Pinta sobre una capa transparente nueva que queda encima de todo. Se puede mover, ocultar o borrar como cualquier capa.':sc=='above'?(t[0]?'Pintando en: '+esc(t[0].name||'pintura')+'.':'Elegí una capa desde el panel de capas (botón “Editar”): se crea una capa de pintura justo encima de ella.'):sc=='sel'?(t[0]?(P?'Pintando':'Borrando')+' en: '+esc(t[0].name||'imagen')+'.':'Elegí una capa desde el panel de capas (botón “Editar”).'):sc=='chk'?'Marcá la casilla “afectar con el pincel” en las capas de la lista.':'Un trazo actúa en todas las capas de imagen visibles y desbloqueadas.'} Los textos no se pintan ni se borran por píxeles: usá “Convertir en imagen” en el texto. “Restaurar” devuelve lo que borraste. Dos dedos o la rueda para el zoom.</small><div class=r><button data-a=erx>Terminar y volver a editar</button></div>`}
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&ER.on&&!$('#cre'))erOff()});
-Object.assign(HELP,{ers:'Elegí en qué capas actúa el pincel.',ersz:'Tamaño del pincel en píxeles del lienzo.',erh:'Qué tan suave es el borde del pincel. 100 = borde duro.',ero:'Cuánto borra cada pasada. Bajo = borra de a poco.'});
+Object.assign(HELP,{erc:'Color con el que se pinta.',erp:'Con “Sí”, el color solo se aplica donde la capa ya tiene imagen y no se sale de su contorno.',erl:'Muestra una lupa con zoom cerca del dedo o del mouse mientras trazás, para ver con precisión.',ers:'Elegí en qué capas actúa el pincel.',ersz:'Tamaño del pincel en píxeles del lienzo.',erh:'Qué tan suave es el borde del pincel. 100 = borde duro.',ero:'Cuánto borra cada pasada. Bajo = borra de a poco.'});
 
 /* ---------- texto en curva ---------- */
 const hex6=h=>{h=String(h||'#ffffff');return h.length==4?'#'+[1,2,3].map(i=>h[i]+h[i]).join(''):h};
@@ -678,13 +709,14 @@ const cvRGB=h=>{h=hex6(h);return[1,3,5].map(i=>parseInt(h.substr(i,2),16))};
 (function(){const P=fabric.Textbox.prototype,mc=fabric.util.createCanvasElement().getContext('2d'),oi=P.initDimensions,oc=P._renderTextCommon;
 P.initDimensions=function(){oi.call(this);if(this.cv&&this.cv.m)this._cvLayout()};
 P._cvLayout=function(){const c=this.cv,fs=this.fontSize,txt=String(this.text).replace(/\n/g,' ');mc.font=`${this.fontStyle||'normal'} ${this.fontWeight||'normal'} ${fs}px "${this.fontFamily}"`;
-const sp=(this.charSpacing||0)/1000*fs,ch=[...txt],ws=ch.map(x=>mc.measureText(x).width+sp),len=ws.reduce((a,b)=>a+b,0)||1,k=c.k||0;let fn;
+const sp=(this.charSpacing||0)/1000*fs,ch=[...txt],ws=ch.map(x=>mc.measureText(x).width+sp),len=ws.reduce((a,b)=>a+b,0)||1,k=c.k||0;let fn,rsw=1;
 if(c.m=='arc'&&Math.abs(k)>=1){const th=Math.min(100,Math.abs(k))/100*2*Math.PI,sg=k>0?1:-1,gp=Math.abs(k)>=99?fs*.6:0,R=(len+gp)/th+(sg<0?fs*.75:0);fn=u=>{const a=(sg>0?-Math.PI/2:Math.PI/2)+sg*u/R;return{x:R*Math.cos(a),y:R*Math.sin(a)+(sg>0?R:-R)}}}
-else if(c.m=='wave'){const A=(c.a==null?60:c.a)/100*fs,Lw=len*(c.l||100)/100;fn=u=>({x:u,y:A*Math.sin(2*Math.PI*u/Lw)})}
+else if(c.m=='wave'){const A=(c.a==null?60:c.a)/100*fs,Lw=Math.max(fs,len*(c.l||100)/100),hh=Math.max(1,fs/40),Xm=len*1.3,xs=[-Xm],ss=[0];let S=0,py=A*Math.sin(2*Math.PI*(-Xm)/Lw);for(let x=-Xm+hh;x<=Xm;x+=hh){const y=A*Math.sin(2*Math.PI*x/Lw);S+=Math.hypot(hh,y-py);py=y;xs.push(x);ss.push(S)}
+const S0=ss[Math.max(0,xs.findIndex(x=>x>=0))];fn=u=>{const q=u+S0;let lo=0,hi=ss.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(ss[m]<=q)lo=m;else hi=m}const f=(q-ss[lo])/((ss[hi]-ss[lo])||1),x=xs[lo]+(xs[hi]-xs[lo])*f;return{x,y:A*Math.sin(2*Math.PI*x/Lw)}};rsw=Math.min(1,1/((A*Math.pow(2*Math.PI/Lw,2)*fs*1.6)||1e-9))}
 else if(c.m=='spiral'){const gap=(c.g||1.2)*fs,r0=fs*.9,ds=fs*.25,pts=[],rot=(c.s||0)/100*2*Math.PI;let th=0,u=0;while(u<len+fs*2){const q=r0+gap*th/(2*Math.PI);pts.push([q*Math.cos(th-Math.PI/2+rot),q*Math.sin(th-Math.PI/2+rot)]);th+=ds/q;u+=ds}
 fn=v=>{const t=Math.max(0,v)/ds,i=Math.min(pts.length-2,Math.floor(t)),f=Math.min(1,t-i),a=pts[i],b=pts[i+1];return{x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f}}}
 else fn=u=>({x:u,y:0});
-let u=c.m=='spiral'?0:(-len/2+(c.s||0)/100*len);this._cvP=ch.map((x,i)=>{const w=ws[i],m=u+w/2,p=fn(m),a=fn(m-1),b=fn(m+1);u+=w;return{ch:x,x:p.x,y:p.y,a:Math.atan2(b.y-a.y,b.x-a.x),w}});
+let u=c.m=='spiral'?0:(-len/2+(c.s||0)/100*len);this._cvP=ch.map((x,i)=>{const w=ws[i],m=u+w/2,p=fn(m),a=fn(m-1),b=fn(m+1);u+=w;return{ch:x,x:p.x,y:p.y,a:Math.atan2(b.y-a.y,b.x-a.x)*(c.m=='wave'?(c.r==null?1:c.r/100)*rsw:1),w}});
 const pad=fs*.9;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;this._cvP.forEach(q=>{x0=Math.min(x0,q.x-pad);x1=Math.max(x1,q.x+pad);y0=Math.min(y0,q.y-pad);y1=Math.max(y1,q.y+pad)});
 this._cvOx=-(x0+x1)/2;this._cvOy=-(y0+y1)/2;this.width=Math.ceil(x1-x0);this.height=Math.ceil(y1-y0)};
 P._renderTextCommon=function(ctx,method){if(!(this.cv&&this.cv.m&&this._cvP))return oc.call(this,ctx,method);ctx.save();ctx.translate(this._cvOx,this._cvOy);
@@ -693,9 +725,9 @@ this._cvP.forEach((q,i)=>{if(F){const f=p1>p0?(pr[i]-p0)/(p1-p0):0,st=Math.min(.
 ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.a);this._renderChar(method,ctx,0,i,q.ch,-q.w/2,0);ctx.restore()});this.fill=of;ctx.restore()}})();
 function cvBlock(o){const c=o.cv||{m:''};return sl('Texto en curva','cvm',[['0','Recto (sin curva)'],['arc','Arco / círculo'],['wave','Ola'],['spiral','Espiral']],c.m||'0','0')
 +(c.m=='arc'?rg('Curvatura (100 = círculo completo, negativo = hacia abajo)','cvk',-100,100,1,c.k==null?60:c.k,60)+rg('Girar el texto sobre la curva (%)','cvs',-50,50,1,c.s||0,0):'')
-+(c.m=='wave'?rg('Altura de la ola','cva',0,200,1,c.a==null?60:c.a,60)+rg('Largo de la ola (%)','cvl',25,300,1,c.l||100,100)+rg('Mover el texto (%)','cvs',-50,50,1,c.s||0,0):'')
++(c.m=='wave'?rg('Altura de la ola','cva',0,200,1,c.a==null?60:c.a,60)+rg('Largo de la ola (%)','cvl',25,300,1,c.l||100,100)+rg('Mover el texto (%)','cvs',-50,50,1,c.s||0,0)+rg('Inclinación de las letras (100 = siguen la ola, 0 = rectas)','cvr',0,100,1,c.r==null?100:c.r,100):'')
 +(c.m=='spiral'?rg('Separación entre vueltas','cvg',.5,3,.05,c.g||1.2,1.2)+rg('Girar el texto (%)','cvs',-50,50,1,c.s||0,0):'')}
-Object.assign(HELP,{cvm:'Hace que las letras sigan una curva. En texto curvo el desvanecido y los degradados se aplican letra por letra, y el texto se edita desde la caja “Contenido” del panel.',cvk:'Cuánto se curva. 100 = círculo completo. Valores negativos curvan hacia abajo o dejan las letras por dentro del círculo.',cvs:'Corre el texto a lo largo de la curva.',cva:'Qué tan alta es la ola.',cvl:'Qué tan larga es cada ola.',cvg:'Distancia entre una vuelta y la siguiente.'});
+Object.assign(HELP,{cvr:'Cuánto giran las letras siguiendo la ola. 100 = siguen la curva; 0 = quedan rectas y solo suben y bajan. Si la ola es tan cerrada que las letras se pisarían, giran menos automáticamente.',cvm:'Hace que las letras sigan una curva. En texto curvo el desvanecido y los degradados se aplican letra por letra, y el texto se edita desde la caja “Contenido” del panel.',cvk:'Cuánto se curva. 100 = círculo completo. Valores negativos curvan hacia abajo o dejan las letras por dentro del círculo.',cvs:'Corre el texto a lo largo de la curva.',cva:'Qué tan alta es la ola.',cvl:'Qué tan larga es cada ola.',cvg:'Distancia entre una vuelta y la siguiente.'});
 /* ---------- texto como ventana: revelar y perforar ---------- */
 const LID=o=>o.lid||(o.lid=uid());
 function mkClip(tx){return new fabric.Textbox(tx.text,{left:tx.left,top:tx.top,originX:tx.originX,originY:tx.originY,width:tx.width,scaleX:tx.scaleX,scaleY:tx.scaleY,angle:tx.angle,flipX:tx.flipX,flipY:tx.flipY,fontFamily:tx.fontFamily,fontSize:tx.fontSize,fontWeight:tx.fontWeight,fontStyle:tx.fontStyle,charSpacing:tx.charSpacing,lineHeight:tx.lineHeight,textAlign:tx.textAlign,fill:'#000',stroke:null,strokeWidth:0,absolutePositioned:true,inverted:true,objectCaching:false,cv:tx.cv?{...tx.cv}:null})}
@@ -753,11 +785,28 @@ function psLoupeOff(rm){const l=$('#psl');if(l){if(rm)l.remove();else l.style.di
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&PS)psOff(0)});
 
 /* ---------- paneles: secciones recordadas y pestañas en celular ---------- */
-$('#pp').addEventListener('toggle',e=>{const d=e.target;if(d.tagName!='DETAILS')return;d.open?OPEN.add(d.dataset.t):OPEN.delete(d.dataset.t);try{localStorage.pl_open=JSON.stringify([...OPEN])}catch(x){}},true);
+$('#pp').addEventListener('toggle',e=>{const d=e.target;if(d.tagName!='DETAILS')return;d.open?OPEN.add(d.dataset.t):OPEN.delete(d.dataset.t)},true);
 function stabs(){document.querySelectorAll('#stabs button').forEach(b=>b.classList.toggle('on',b.dataset.st==$('#side').dataset.tab))}
 $('#stabs').onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;$('#side').dataset.tab=b.dataset.st;stabs();if(SHS=='peek')sheet('half')};
 function zoomAtMain(cx,cy,f){const m=$('#main'),w=$('#wrap').getBoundingClientRect(),dx=(cx-w.left)/z,dy=(cy-w.top)/z;zoom(z*f);const w2=$('#wrap').getBoundingClientRect();m.scrollLeft+=(w2.left+dx*z)-cx;m.scrollTop+=(w2.top+dy*z)-cy}
 $('#main').addEventListener('wheel',e=>{if(!C||$('#ed').hidden)return;e.preventDefault();zoomAtMain(e.clientX,e.clientY,Math.exp(-e.deltaY*.0015))},{passive:false});
+
+/* ---------- recorte automático con IA (tanda D) ---------- */
+let AIM='isnet_fp16',AIF=null,AIBUSY=0;
+async function aiLib(){if(AIF)return AIF;const us=['https://esm.sh/@imgly/background-removal@1.7.0?deps=onnxruntime-web@1.21.0-dev.20250206-d981b153d3','https://esm.sh/@imgly/background-removal@1.7.0','https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm'];let err;
+for(const u of us){try{const m=await import(u),f=m.default||m.removeBackground||m.imglyRemoveBackground;if(typeof f=='function'){AIF=f;return f}}catch(e){err=e;console.warn('IA: no cargó',u,e)}}throw err||new Error('no se pudo cargar la librería')}
+async function aiCut(o){if(AIBUSY)return toast('La IA ya está trabajando…');AIBUSY=1;const say=t=>{const e=$('#aist');if(e)e.textContent=t};
+try{say('Cargando la librería de IA…');const rb=await aiLib(),el=o._originalElement,w=el.naturalWidth||el.width,h=el.naturalHeight||el.height,inC=document.createElement('canvas');inC.width=w;inC.height=h;inC.getContext('2d').drawImage(el,0,0);
+const blob=await new Promise(rs=>inC.toBlob(rs,'image/png'));say('Preparando…');
+const res=await rb(blob,{model:AIM,output:{format:'image/png'},progress:(k,c,t)=>say(String(k).startsWith('compute')?'Procesando la imagen… puede tardar unos segundos':'Descargando el modelo… '+(t?Math.round(c/t*100):0)+'%')});
+const im=await new Promise((rs,rj)=>{const i=new Image();i.onload=()=>rs(i);i.onerror=rj;i.src=URL.createObjectURL(res)}),rc=document.createElement('canvas');rc.width=im.width;rc.height=im.height;rc.getContext('2d').drawImage(im,0,0);URL.revokeObjectURL(im.src);
+o.bgo=o.bgo||o.getSrc();o.eo=uid();IMG[o.eo]=snapCv(inC);o._ew=null;
+const same=rc.width==w&&rc.height==h;o.setElement(rc,same?{width:o.width,height:o.height}:{width:rc.width,height:rc.height});if(!same){o.scaleX*=w/rc.width;o.scaleY*=h/rc.height}
+o.iid=uid();IMG[o.iid]=snapCv(rc);o.dirty=true;if(o.filters&&o.filters.length)o.applyFilters();C.requestRenderAll();snap();pp();
+toast('Listo. Retocá con el Pincel: “Borrar” saca restos del fondo y “Restaurar” devuelve partes de la figura.')}
+catch(e){console.error(e);toast('No se pudo usar la IA: '+((e&&e.message)||e)+'. Hace falta internet la primera vez.')}
+finally{AIBUSY=0}}
+Object.assign(HELP,{aim:'La rápida descarga menos datos pero puede dejar algún defecto en los bordes. La de mejor calidad pesa el doble.'});
 
 const sv=()=>document.documentElement.style.setProperty('--h',innerHeight+'px');sv();addEventListener('resize',sv);
 let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
