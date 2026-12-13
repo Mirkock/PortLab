@@ -322,15 +322,27 @@ if(T)h+=sec('Texto',`<div class=ct><label>Contenido</label><textarea data-k=tx r
 +sec('Contorno y efectos',col('Color de contorno','sc',o.sc||'#000000','#000000')+rg('Grosor de contorno','sw',0,Math.round(PJ.w/50),1,o.sw||0,0)+sl('Posición del contorno','so',[['c','Centrado sobre la letra'],['out','Exterior (no tapa la letra)']],o.paintFirst=='stroke'?'out':'c','c')+col('Color del halo','hc',o.hc||'#000000','#000000')+rg('Halo de contraste','hw',0,100,1,o.hw||0,0)
 +sl('Efecto','fx',[['normal','Ninguno'],['chrome','CHROME'],['blood','BLOOD'],['glitch','GLITCH'],['glow','GLOW'],['outline','OUTLINE'],['3d','3D'],['pixel','PIXEL (cambia la fuente)'],['gothic','GOTHIC (cambia la fuente)']],o.fx||'normal','normal')+rg('Intensidad del efecto','fv',5,100,1,o.fxv||50,50),1)+winSec(o)+winSec2(o);
 if(I)h+=sec('Color y ajustes',rg('Brillo','br',-100,100,1,f.br||0,0)+rg('Contraste','co',-100,100,1,f.co||0,0)+rg('Saturación','sa',-100,100,1,f.sa||0,0)+rg('Temperatura','te',-100,100,1,f.te||0,0)+rg('Desenfoque','bl',0,100,1,f.bl||0,0)
-+sl('Escala de grises','gr',[['0','No'],['1','Sí']],f.gr?'1':'0','0')+'<div class=r><button data-a=rsf>Restablecer todos los ajustes de color</button></div>',1)
-+sec('Sombra y borde',rg('Sombra','sb',0,100,1,sh.b||0,0)+col('Color de sombra','sc2',sh.c||'#000000','#000000')+rg('Borde','bw',0,Math.round(PJ.w/20),1,o.strokeWidth||0,0)+col('Color de borde','bc',o.stroke||'#ffffff','#ffffff'))
-+sec('Quitar fondo','<small class=hp>Automático: la IA detecta la figura principal (una persona o un objeto) y borra el fondo. Se procesa en tu dispositivo: la imagen no se sube a ningún servidor. La primera vez descarga el modelo de internet (unos 40 a 80 MB). Usa la librería @imgly/background-removal (licencia AGPL).</small><div class=r><button data-a=ai class=pri>Quitar el fondo automáticamente (IA)</button></div>'+sl('Calidad de la IA','aim',[['isnet_quint8','Rápida (~40 MB, puede dejar algún defecto)'],['isnet_fp16','Mejor calidad (~80 MB)']],AIM,'isnet_fp16')+'<small id=aist class=hp style="color:var(--a)"></small><div class=r><button data-a=keyrs>Restaurar imagen original</button></div><label>Por color (fondo liso)</label>'+col('Color a borrar','kc',k.c,'#ffffff')+'<div class=r><button data-a=pick>Tomar color de la esquina</button></div>'+rg('Tolerancia','kt',0,100,1,k.t,25)+rg('Suavizado del borde','kf',0,100,1,k.f,10)
++sl('Escala de grises','gr',[['0','No'],['1','Sí']],f.gr?'1':'0','0')+'<div class=r><button data-a=rsf>Restablecer ajustes y filtros</button></div>',1)
++sec('Filtros',filtSec(o))+sec('Sombra y borde',rg('Sombra','sb',0,100,1,sh.b||0,0)+col('Color de sombra','sc2',sh.c||'#000000','#000000')+rg('Borde','bw',0,Math.round(PJ.w/20),1,o.strokeWidth||0,0)+col('Color de borde','bc',o.stroke||'#ffffff','#ffffff'))
++sec('Quitar o recortar con IA','<small class=hp>Escribí qué querés quitar o dejar y la IA lo busca en la foto. Ejemplos: “eliminar fondo”, “eliminar persona”, “quitar el cielo”, “dejar solo el perro”. Entiende en español las palabras más comunes; si una no la reconoce, probá en inglés. Se procesa en tu dispositivo; la primera vez descarga el modelo (decenas de MB).</small><label>¿Qué querés quitar o dejar?</label><input id=aitx placeholder="eliminar persona" value="'+esc(AITX)+'"><div class=r><button data-a=aitx class=pri>Aplicar</button></div>'+rg('Sensibilidad (más alto = más estricto)','ais',10,90,1,AIS,35)+'<small id=aist class=hp style="color:var(--a)"></small><label>Con un solo toque</label><div class=r><button data-a=ai>Quitar el fondo (IA, la figura principal)</button></div>'+sl('Calidad de esa IA','aim',[['isnet_quint8','Rápida (~40 MB, puede dejar algún defecto)'],['isnet_fp16','Mejor calidad (~80 MB)']],AIM,'isnet_fp16')+'<div class=r><button data-a=keyrs>Restaurar imagen original</button></div><label>Por color (fondo liso)</label>'+col('Color a borrar','kc',k.c,'#ffffff')+'<div class=r><button data-a=pick>Tomar color de la esquina</button></div>'+rg('Tolerancia','kt',0,100,1,k.t,25)+rg('Suavizado del borde','kf',0,100,1,k.f,10)
 +sl('Qué borrar','km',[['edge','Solo el fondo (conectado a los bordes)'],['all','Todo ese color en la imagen']],k.m,'edge')+'<div class=r><button data-a=keyap>Quitar fondo</button><button data-a=keyrs>Restaurar imagen original</button></div>');
 {const st=s.scrollTop;s.innerHTML=h;s.scrollTop=st}}
 function filt(o){const f=o._f||(o._f={}),F=fabric.Image.filters,a=[];
 if(f.br)a.push(new F.Brightness({brightness:f.br/100}));if(f.co)a.push(new F.Contrast({contrast:f.co/100}));if(f.sa)a.push(new F.Saturation({saturation:f.sa/100}));
 if(f.te){const t=f.te/100*.25;a.push(new F.ColorMatrix({matrix:[1,0,0,0,t,0,1,0,0,0,0,0,1,0,-t,0,0,0,1,0]}))}
-if(f.gr)a.push(new F.Grayscale());if(f.bl)a.push(new F.Blur({blur:f.bl/100*.2}));o.filters=a;o.applyFilters()}
+if(f.gr)a.push(new F.Grayscale());if(f.bl)a.push(new F.Blur({blur:f.bl/100*.2}));
+const c01=h=>{h=hex6(h);return[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255)};
+if(f.gam&&f.gam!=100){const g=f.gam/100;a.push(new F.Gamma({gamma:[g,g,g]}))}
+if(f.hue)a.push(new F.HueRotation({rotation:f.hue/180}));if(f.vib)a.push(new F.Vibrance({vibrance:f.vib/100}));
+[['sep','Sepia'],['vin','Vintage'],['pol','Polaroid'],['kod','Kodachrome'],['tec','Technicolor'],['bro','Brownie'],['bwk','BlackWhite']].forEach(q=>{if(f[q[0]])a.push(new F[q[1]]())});
+if(f.duo){const A=c01(f.duc1||'#240046'),B=c01(f.duc2||'#ff9e00');a.push(new F.Grayscale());a.push(new F.ColorMatrix({matrix:[B[0]-A[0],0,0,0,A[0],0,B[1]-A[1],0,0,A[1],0,0,B[2]-A[2],0,A[2],0,0,0,1,0]}))}
+if(f.thr){const K=80,t=f.thr/255;a.push(new F.Grayscale());a.push(new F.ColorMatrix({matrix:[K,0,0,0,-K*t,0,K,0,0,-K*t,0,0,K,0,-K*t,0,0,0,1,0]}))}
+if(f.tia)a.push(new F.BlendColor({color:hex6(f.tinc||'#ff2bd6'),mode:'tint',alpha:f.tia/100}));
+if(f.pix)a.push(new F.Pixelate({blocksize:Math.max(1,Math.round(f.pix))}));if(f.noi)a.push(new F.Noise({noise:f.noi}));
+if(f.shp){const k=f.shp/100;a.push(new F.Convolute({matrix:[0,-k,0,-k,1+4*k,-k,0,-k,0]}))}
+if(f.emb)a.push(new F.Convolute({matrix:[1,1,1,1,.7,-1,-1,-1,-1]}));if(f.edg)a.push(new F.Convolute({matrix:[-1,-1,-1,-1,8,-1,-1,-1,-1]}));
+if(f.inv)a.push(new F.Invert());
+o.filters=a;o.applyFilters()}
 function setp(el){const k=el.dataset.k,v=el.value;if(!k||(el.type=='number'&&v===''))return;
 if(k=='bg'){C.backgroundColor=v;PJ.bgc=v;bgc();C.requestRenderAll();return}
 if(k=='bgm'){C.backgroundColor=v=='t'?'':(PJ.bgc||'#0d0d12');bgc();C.requestRenderAll();return}
@@ -344,7 +356,7 @@ op:()=>o.set('opacity',v/100),an:()=>{let a=+v;if(SN){const n=Math.round(a/90)*9
 sp:()=>o.set('charSpacing',+v),lh:()=>o.set('lineHeight',+v),al:()=>o.set('textAlign',v),sc:()=>{o.sc=v;refx(o)},sw:()=>{o.sw=+v;refx(o)},
 fx:()=>{if(v=='pixel'||v=='gothic'){font(o,v=='pixel'?'Press Start 2P':'UnifrakturCook');fx(o,'normal')}else fx(o,v)},fv:()=>fx(o,o.fx||'normal',v),so:()=>{o.paintFirst=v=='out'?'stroke':'fill'},hc:()=>{o.hc=v;fx(o,o.fx||'normal')},hw:()=>{o.hw=+v;fx(o,o.fx||'normal')},
 fd:()=>{o.fd=o.fd||{on:0,c:null,o:0,a:90,l:100};o.fd.on=v=='1';fx(o,o.fx||'normal');pp()},fc:()=>{FD(o).c=v;fx(o,o.fx||'normal')},fo:()=>{FD(o).o=+v;fx(o,o.fx||'normal')},fa:()=>{FD(o).a=+v;fx(o,o.fx||'normal');document.querySelectorAll('#pp [data-a=fdir]').forEach(b=>b.classList.toggle('on',+b.dataset.v==Math.round(+v)))},fl:()=>{FD(o).l=+v;fx(o,o.fx||'normal')},fs:()=>{FD(o).s=+v;fx(o,o.fx||'normal')},wi:()=>{o.win=v?{...(o.win||{s:100,x:0,y:0}),i:v}:null;fx(o,o.fx||'normal')},ws:()=>{if(o.win){o.win.s=+v;fx(o,o.fx||'normal')}},wx:()=>{if(o.win){o.win.x=+v;fx(o,o.fx||'normal')}},wy:()=>{if(o.win){o.win.y=+v;fx(o,o.fx||'normal')}},bd:()=>{o.bd=v=='0'?null:v;o.bdv=o.bdv||50;fx(o,o.fx||'normal')},bdv:()=>{o.bdv=+v},
-br:ff,co:ff,sa:ff,te:ff,bl:ff,gr:()=>{o._f.gr=v=='1';filt(o)},
+br:ff,co:ff,sa:ff,te:ff,bl:ff,hue:ff,gam:ff,vib:ff,pix:ff,noi:ff,shp:ff,thr:ff,tia:ff,duo:()=>{o._f.duo=v=='1';filt(o);pp()},duc1:()=>{o._f.duc1=v;filt(o)},duc2:()=>{o._f.duc2=v;filt(o)},tinc:()=>{o._f.tinc=v;filt(o)},ais:()=>{AIS=+v},gr:()=>{o._f.gr=v=='1';filt(o)},
 sb:()=>{o._s.b=+v;shi(o)},sc2:()=>{o._s.c=v;shi(o)},bw:()=>o.set('strokeWidth',+v),bc:()=>o.set('stroke',v),
 px:()=>{const q=o.getPointByOrigin('left','top');o.setPositionByOrigin(new fabric.Point(+v,q.y),'left','top');o.setCoords()},py:()=>{const q=o.getPointByOrigin('left','top');o.setPositionByOrigin(new fabric.Point(q.x,+v),'left','top');o.setCoords()},pw:()=>sz(o,+v,0),ph:()=>sz(o,0,+v),aim:()=>{AIM=v},kc:()=>o._k.c=v,kt:()=>o._k.t=+v,kf:()=>o._k.f=+v,km:()=>o._k.m=v};
 m[k]&&m[k]();C.requestRenderAll()}
@@ -360,7 +372,7 @@ if(a=='psok'){psOff(1);return}if(a=='psno'){psOff(0);return}if(a=='psrs'){PS.q=P
 if(a=='fh')o.set('flipX',!o.flipX);if(a=='fv')o.set('flipY',!o.flipY);
 if(a=='ctr'){o.set({originX:'center',originY:'center',left:PJ.w/2,top:PJ.h/2});o.setCoords()}
 if(a=='rz')fitI(o,'r');if(a=='fl')fitI(o,'f');if(a=='cv')fitI(o,'c');
-if(a=='rsf'){o._f={};filt(o);pp()}
+if(a=='ftg'){const kk=e.target.dataset.v;o._f=o._f||{};o._f[kk]=o._f[kk]?0:1;filt(o);pp();C.requestRenderAll();snap();return}if(a=='aitx'){aiText(o);return}if(a=='rsf'){o._f={};filt(o);pp()}
 if(a=='pick'){pickC(o);return}if(a=='keyap'){keyBg(o);return}if(a=='keyrs'){keyRs(o);return}
 if(a=='fdir'){FD(o).a=+e.target.dataset.v;fx(o,o.fx||'normal');pp();C.requestRenderAll();snap();return}if(a=='psp'){psOn(o);return}if(a=='ai'){aiCut(o);return}if(a=='ff'){$('#ff').click();return}if(a=='rev'){o.rvid?revealOff(o):revealOn(o);pp()}if(a=='pfx'){const t=C.getObjects().find(q=>q.lid==e.target.dataset.v);if(t){t.clipPath=null;t.pf=null}pp()}if(a=='fitb'){o.af=true;fitBox(o);refx(o);pp()}if(a=='rast'){if(o.rvid||(o.lid&&C.getObjects().some(q=>q.pf==o.lid))){toast('Quitá primero “Revelar lo de abajo” o las perforaciones de este texto.');return}rast([o]);return}if(a=='mf'){fontsM();return}
 if(a=='crop'){cropUI(o);return}if(a=='lkp'){LK=!LK;C.uniformScaling=LK;pp();return}
@@ -450,6 +462,7 @@ const TX={
 'Rayones':[(x,s)=>{x.strokeStyle='rgba(255,255,255,.55)';for(let i=0;i<110;i++){const px=rnd()*s,py=rnd()*s;x.lineWidth=.4+rnd()*1.4;x.beginPath();x.moveTo(px,py);x.lineTo(px+(rnd()-.5)*320,py+(rnd()-.5)*60);x.stroke()}},'screen',.9],
 'Glitch':[(x,s)=>{const c=['#0ff','#f0f','#fff','#f00'];for(let i=0;i<70;i++){x.globalAlpha=.3+rnd()*.5;x.fillStyle=c[i%4];x.fillRect(rnd()*s,rnd()*s,40+rnd()*500,2+rnd()*14)}x.globalAlpha=1},'screen',.8],
 'VHS':[(x,s)=>{x.fillStyle='rgba(0,0,0,.35)';for(let y=0;y<s;y+=4)x.fillRect(0,y,s,1);for(let i=0;i<8;i++){x.fillStyle='rgba(255,255,255,.12)';x.fillRect(0,rnd()*s,s,4+rnd()*30)}x.fillStyle='rgba(255,0,80,.07)';x.fillRect(6,0,s,s)},'normal',.8],
+'Viñeta':[(x,s)=>{const g=x.createRadialGradient(s/2,s/2,s*.22,s/2,s/2,s*.72);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.9)');x.fillStyle=g;x.fillRect(0,0,s,s)},'multiply',.9],
 'Distorsión':[(x,s)=>{x.strokeStyle='rgba(255,255,255,.4)';x.lineWidth=3;for(let y=0;y<s;y+=14){x.beginPath();x.moveTo(0,y);for(let q=0;q<=s;q+=8)x.lineTo(q,y+Math.sin(q/40+y/20)*12*(1+Math.sin(y/90)));x.stroke()}},'screen',.6]};
 function txm(){M('<h3>Texturas</h3><small class=hp>Se agregan como una capa nueva que cubre el lienzo. Después podés moverla, escalarla, rotarla, cambiar su opacidad y su modo de fusión.</small>'+Object.keys(TX).map(n=>`<button data-tx="${n}">${n}</button>`).join('')+'<button>Cerrar</button>')}
 $('#dl').addEventListener('click',e=>{const d=(e.target.closest('[data-keep],[data-tx],[data-ls],[data-eq],[data-mv],[data-fu],[data-fx2],[data-vr],[data-vc]')||e.target).dataset,o=C&&C.getActiveObject();
@@ -795,18 +808,64 @@ $('#main').addEventListener('wheel',e=>{if(!C||$('#ed').hidden)return;e.preventD
 let AIM='isnet_fp16',AIF=null,AIBUSY=0;
 async function aiLib(){if(AIF)return AIF;const us=['https://esm.sh/@imgly/background-removal@1.7.0?deps=onnxruntime-web@1.21.0-dev.20250206-d981b153d3','https://esm.sh/@imgly/background-removal@1.7.0','https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm'];let err;
 for(const u of us){try{const m=await import(u),f=m.default||m.removeBackground||m.imglyRemoveBackground;if(typeof f=='function'){AIF=f;return f}}catch(e){err=e;console.warn('IA: no cargó',u,e)}}throw err||new Error('no se pudo cargar la librería')}
-async function aiCut(o){if(AIBUSY)return toast('La IA ya está trabajando…');AIBUSY=1;const say=t=>{const e=$('#aist');if(e)e.textContent=t};
+async function aiCut(o,opt){if(AIBUSY)return toast('La IA ya está trabajando…');AIBUSY=1;const say=t=>{const e=$('#aist');if(e)e.textContent=t};
 try{say('Cargando la librería de IA…');const rb=await aiLib(),el=o._originalElement,w=el.naturalWidth||el.width,h=el.naturalHeight||el.height,inC=document.createElement('canvas');inC.width=w;inC.height=h;inC.getContext('2d').drawImage(el,0,0);
 const blob=await new Promise(rs=>inC.toBlob(rs,'image/png'));say('Preparando…');
 const res=await rb(blob,{model:AIM,output:{format:'image/png'},progress:(k,c,t)=>say(String(k).startsWith('compute')?'Procesando la imagen… puede tardar unos segundos':'Descargando el modelo… '+(t?Math.round(c/t*100):0)+'%')});
-const im=await new Promise((rs,rj)=>{const i=new Image();i.onload=()=>rs(i);i.onerror=rj;i.src=URL.createObjectURL(res)}),rc=document.createElement('canvas');rc.width=im.width;rc.height=im.height;rc.getContext('2d').drawImage(im,0,0);URL.revokeObjectURL(im.src);
-o.bgo=o.bgo||o.getSrc();o.eo=uid();IMG[o.eo]=snapCv(inC);o._ew=null;
-const same=rc.width==w&&rc.height==h;o.setElement(rc,same?{width:o.width,height:o.height}:{width:rc.width,height:rc.height});if(!same){o.scaleX*=w/rc.width;o.scaleY*=h/rc.height}
-o.iid=uid();IMG[o.iid]=snapCv(rc);o.dirty=true;if(o.filters&&o.filters.length)o.applyFilters();C.requestRenderAll();snap();pp();
-toast('Listo. Retocá con el Pincel: “Borrar” saca restos del fondo y “Restaurar” devuelve partes de la figura.')}
+const im=await new Promise((rs,rj)=>{const i=new Image();i.onload=()=>rs(i);i.onerror=rj;i.src=URL.createObjectURL(res)});let rc=document.createElement('canvas');rc.width=im.width;rc.height=im.height;rc.getContext('2d').drawImage(im,0,0);URL.revokeObjectURL(im.src);
+if(opt&&opt.invert&&rc.width==w&&rc.height==h){const od=inC.getContext('2d').getImageData(0,0,w,h),rd=rc.getContext('2d').getImageData(0,0,w,h);for(let i=3;i<od.data.length;i+=4)od.data[i]=Math.round(od.data[i]*(255-rd.data[i])/255);const nc=document.createElement('canvas');nc.width=w;nc.height=h;nc.getContext('2d').putImageData(od,0,0);rc=nc}
+aiSet(o,inC,rc);toast(opt&&opt.invert?'Listo. Quité la figura principal y quedó el fondo. Podés retocar con el Pincel (Borrar / Restaurar).':'Listo. Retocá con el Pincel: “Borrar” saca restos del fondo y “Restaurar” devuelve partes de la figura.')}
 catch(e){console.error(e);toast('No se pudo usar la IA: '+((e&&e.message)||e)+'. Hace falta internet la primera vez.')}
 finally{AIBUSY=0}}
 Object.assign(HELP,{aim:'La rápida descarga menos datos pero puede dejar algún defecto en los bordes. La de mejor calidad pesa el doble.'});
+
+/* ---------- filtros de imagen ---------- */
+function filtSec(o){const f=o._f||{},T=(k,l,h)=>`<button data-a=ftg data-v=${k} class="${f[k]?'on':''}" title="${h}">${l}</button>`;
+return '<small class=hp>Tocá un filtro para activarlo o desactivarlo. Se pueden combinar entre sí y con los ajustes de color. Todo se puede deshacer.</small><div class=r>'
++[T('inv','Invertir colores','Invierte todos los colores, como un negativo'),T('sep','Sepia','Tono marrón antiguo'),T('vin','Vintage','Colores desteñidos de foto vieja'),T('pol','Polaroid','Aspecto de foto instantánea'),T('kod','Kodachrome','Colores intensos de película clásica'),T('tec','Technicolor','Colores saturados de cine antiguo'),T('bro','Brownie','Tono cálido apagado'),T('bwk','Blanco y negro','Blanco y negro con contraste'),T('emb','Relieve','Efecto de bajorrelieve'),T('edg','Contornos','Deja solo los bordes de la imagen')].join('')+'</div>'
++rg('Matiz (girar los colores)','hue',-180,180,1,f.hue||0,0)+rg('Gamma (luces y sombras)','gam',20,220,1,f.gam||100,100)+rg('Vibrancia','vib',-100,100,1,f.vib||0,0)+rg('Pixelar','pix',0,80,1,f.pix||0,0)+rg('Ruido (grano)','noi',0,600,1,f.noi||0,0)+rg('Nitidez','shp',0,100,1,f.shp||0,0)+rg('Blanco y negro duro (umbral)','thr',0,255,1,f.thr||0,0)
++sl('Duotono (dos colores)','duo',[['0','No'],['1','Sí']],f.duo?'1':'0','0')+(f.duo?col('Color de las sombras','duc1',f.duc1||'#240046','#240046')+col('Color de las luces','duc2',f.duc2||'#ff9e00','#ff9e00'):'')
++col('Tinte (color encima)','tinc',f.tinc||'#ff2bd6','#ff2bd6')+rg('Intensidad del tinte','tia',0,100,1,f.tia||0,0)}
+Object.assign(HELP,{hue:'Gira todos los colores por la rueda de color.',gam:'Menos de 100 aclara las sombras; más de 100 las oscurece.',vib:'Intensifica los colores apagados sin pasarse en los ya intensos.',pix:'Tamaño de los cuadrados. 0 = sin pixelar.',noi:'Agrega grano. 0 = sin ruido.',shp:'Realza los detalles finos.',thr:'Convierte la imagen en blanco y negro puros. El valor es el punto de corte. 0 = apagado.',duo:'Pinta la imagen con solo dos colores: uno para las sombras y otro para las luces.',duc1:'Color de las zonas oscuras.',duc2:'Color de las zonas claras.',tinc:'Color que se mezcla sobre toda la imagen.',tia:'Cuánto se mezcla el tinte. 0 = sin tinte.',ais:'Más alto = más estricto: la IA agarra menos. Más bajo = agarra más zona.'});
+
+/* ---------- IA: quitar o dejar lo que escribas ---------- */
+let AITX='',AIS=35,AIT=null,AIC=null;
+const ES2EN={persona:'person',personas:'people',gente:'people',hombre:'man',mujer:'woman',chico:'boy',chica:'girl',nino:'child',nina:'girl',bebe:'baby',cara:'face',rostro:'face',pelo:'hair',cabello:'hair',cuerpo:'body',mano:'hand',manos:'hands',brazo:'arm',ojos:'eyes',boca:'mouth',cielo:'sky',nube:'cloud',nubes:'clouds',sol:'sun',luna:'moon',estrellas:'stars',pared:'wall',piso:'floor',suelo:'floor',techo:'ceiling',ventana:'window',puerta:'door',mesa:'table',silla:'chair',sillon:'sofa',sofa:'sofa',cama:'bed',lampara:'lamp',cuadro:'painting',espejo:'mirror',arbol:'tree',arboles:'trees',planta:'plant',plantas:'plants',flor:'flower',flores:'flowers',pasto:'grass',cesped:'grass',hojas:'leaves',montana:'mountain',montanas:'mountains',rio:'river',agua:'water',mar:'sea',playa:'beach',arena:'sand',nieve:'snow',fuego:'fire',humo:'smoke',calle:'road',camino:'road',vereda:'sidewalk',puente:'bridge',casa:'house',edificio:'building',edificios:'buildings',ciudad:'city',auto:'car',coche:'car',autos:'cars',moto:'motorcycle',bicicleta:'bicycle',bici:'bicycle',camion:'truck',colectivo:'bus',avion:'airplane',barco:'boat',tren:'train',perro:'dog',gato:'cat',pajaro:'bird',caballo:'horse',vaca:'cow',pez:'fish',animal:'animal',animales:'animals',comida:'food',pizza:'pizza',torta:'cake',fruta:'fruit',manzana:'apple',botella:'bottle',vaso:'glass',taza:'cup',plato:'plate',libro:'book',telefono:'phone',celular:'phone',computadora:'laptop',pantalla:'screen',guitarra:'guitar',microfono:'microphone',sombrero:'hat',gorra:'cap',lentes:'glasses',anteojos:'glasses',remera:'t-shirt',camisa:'shirt',campera:'jacket',abrigo:'coat',pantalon:'pants',zapatillas:'sneakers',zapatos:'shoes',mochila:'backpack',bolso:'bag',reloj:'watch',collar:'necklace',cadena:'chain',texto:'text',letras:'text',logo:'logo',sombra:'shadow',luz:'light',luces:'lights',humano:'person',gafas:'glasses',mascota:'pet'};
+const FG=['primer plano','figura','sujeto','protagonista','objeto principal','persona principal'];
+function aiParse(txt){let t=String(txt||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[¿?¡!.;:]/g,' ').replace(/\s+/g,' ').trim(),mode='rm',m;
+if(m=t.match(/^(?:eliminar|elimina|eliminame|borrar|borra|borrame|quitar|quita|quitame|sacar|saca|sacame|remover|remueve)\s+(.*)$/))t=m[1];
+else if(m=t.match(/^(?:dejar|deja|dejame|conservar|conserva|mantener|mantene|quedarme con|quedate con|solo|solamente)\s+(.*)$/)){mode='keep';t=m[1]}
+t=t.replace(/^(?:solo|solamente)\s+/,'');
+const arts=/^(?:todo el|toda la|todos los|todas las|el|la|los|las|un|una|unos|unas|del|de la)\s+/;
+const targets=t.split(/\s*(?:,|\by\b|\be\b)\s*/).map(x=>{x=x.trim();while(arts.test(x))x=x.replace(arts,'');return x}).filter(Boolean).map(es=>({es,en:ES2EN[es]||es.split(' ').map(w=>ES2EN[w]||w).join(' ')}));
+const bg=targets.length==1&&/^(?:fondo|background|el fondo)$/.test(targets[0].es),fg=targets.length==1&&FG.includes(targets[0].es);
+return{mode,targets,bg,fg}}
+async function aiTLib(say){if(AIT)return AIT;const us=['https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2','https://esm.sh/@xenova/transformers@2.17.2'];let err,m;
+for(const u of us){try{m=await import(u);break}catch(e){err=e;console.warn('IA texto: no cargó',u,e)}}if(!m)throw err||new Error('no se pudo cargar la librería');
+const{AutoTokenizer,AutoProcessor,CLIPSegForImageSegmentation,RawImage,env}=m;if(env)env.allowLocalModels=false;const name='Xenova/clipseg-rd64-refined',pc=p=>{if(p&&p.status=='progress')say('Descargando el modelo… '+Math.round(p.progress||0)+'%')};
+say('Descargando el modelo…');const tokenizer=await AutoTokenizer.from_pretrained(name),processor=await AutoProcessor.from_pretrained(name),model=await CLIPSegForImageSegmentation.from_pretrained(name,{progress_callback:pc});
+AIT={tokenizer,processor,model,RawImage};return AIT}
+function aiSet(o,inC,rc){const w=inC.width,h=inC.height;o.bgo=o.bgo||o.getSrc();if(!o.eo){o.eo=uid();IMG[o.eo]=snapCv(inC)}o._ew=null;o._eoC=null;
+const same=rc.width==w&&rc.height==h;o.setElement(rc,same?{width:o.width,height:o.height}:{width:rc.width,height:rc.height});if(!same){o.scaleX*=w/rc.width;o.scaleY*=h/rc.height}
+o.iid=uid();IMG[o.iid]=snapCv(rc);o.dirty=true;if(o.filters&&o.filters.length)o.applyFilters();C.requestRenderAll();snap();pp()}
+async function aiText(o){if(AIBUSY)return toast('La IA ya está trabajando…');const q=aiParse(AITX),say=t=>{const e=$('#aist');if(e)e.textContent=t};
+if(!q.targets.length)return toast('Escribí qué querés quitar o dejar. Por ejemplo: eliminar fondo, eliminar persona, quitar el cielo, dejar solo el perro.');
+if(q.bg||q.fg){const rm=q.mode=='rm';return aiCut(o,{invert:q.bg?!rm:rm})}
+AIBUSY=1;try{say('Interpreté: '+(q.mode=='rm'?'quitar ':'dejar solo ')+q.targets.map(t=>t.es+(t.es!=t.en?' → “'+t.en+'”':'')).join(' y '));
+const key=q.targets.map(t=>t.en).join('|');let inC,mask,S;
+if(AIC&&AIC.obj===o&&AIC.key==key&&AIC.iid==o.iid){inC=AIC.inC;mask=AIC.mask;S=AIC.S}
+else{const L=await aiTLib(say),el=o._originalElement,w=el.naturalWidth||el.width,h=el.naturalHeight||el.height;inC=document.createElement('canvas');inC.width=w;inC.height=h;inC.getContext('2d').drawImage(el,0,0);
+const blob=await new Promise(rs=>inC.toBlob(rs,'image/png')),url=URL.createObjectURL(blob),image=await L.RawImage.read(url);URL.revokeObjectURL(url);
+say('Analizando la imagen… puede tardar unos segundos');const ti=L.tokenizer(q.targets.map(t=>t.en),{padding:true,truncation:true}),ii=await L.processor(image),{logits}=await L.model({...ti,...ii});
+const dm=logits.dims,SS=dm[dm.length-1],n=dm.length>=3?dm[0]:1;S=SS;mask=new Float32Array(S*S);for(let k=0;k<n;k++)for(let i=0;i<S*S;i++){const v=1/(1+Math.exp(-logits.data[k*S*S+i]));if(v>mask[i])mask[i]=v}}
+const w=inC.width,h=inC.height,mc=document.createElement('canvas');mc.width=mc.height=S;const mx=mc.getContext('2d'),md=mx.createImageData(S,S);for(let i=0;i<S*S;i++){md.data[i*4]=md.data[i*4+1]=md.data[i*4+2]=255;md.data[i*4+3]=Math.round(mask[i]*255)}mx.putImageData(md,0,0);
+const up=document.createElement('canvas');up.width=w;up.height=h;const ux=up.getContext('2d');ux.imageSmoothingQuality='high';ux.drawImage(mc,0,0,w,h);const ud=ux.getImageData(0,0,w,h).data,rc=document.createElement('canvas');rc.width=w;rc.height=h;const rx=rc.getContext('2d');rx.drawImage(inC,0,0);const rd=rx.getImageData(0,0,w,h),t=AIS/100,e0=t-.08,e1=t+.08;
+for(let i=0;i<w*h;i++){const p=ud[i*4+3]/255;let m=(p-e0)/(e1-e0);m=m<0?0:m>1?1:m;m=m*m*(3-2*m);rd.data[i*4+3]=Math.round(rd.data[i*4+3]*(q.mode=='rm'?1-m:m))}
+rx.putImageData(rd,0,0);aiSet(o,inC,rc);AIC={obj:o,key,iid:o.iid,inC:snapCv(inC),mask,S};
+say('Listo. Si quedó de más o de menos, cambiá la sensibilidad y tocá Aplicar otra vez, o retocá con el Pincel.');toast('Listo: '+(q.mode=='rm'?'quité ':'dejé solo ')+q.targets.map(t=>t.es).join(' y ')+'. Podés retocar con el Pincel (Borrar / Restaurar).')}
+catch(e){console.error(e);toast('No se pudo usar la IA: '+((e&&e.message)||e)+'. Hace falta internet la primera vez.')}finally{AIBUSY=0}}
+$('#side').addEventListener('input',e=>{if(e.target.id=='aitx')AITX=e.target.value});
+$('#side').addEventListener('keydown',e=>{if(e.target.id=='aitx'&&e.key=='Enter'){e.preventDefault();const o=C.getActiveObject();if(o)aiText(o)}});
 
 const sv=()=>document.documentElement.style.setProperty('--h',innerHeight+'px');sv();addEventListener('resize',sv);
 let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
